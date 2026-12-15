@@ -29,19 +29,34 @@ function stageTitle(game) {
   game.freezeAt(2.4);
 }
 
-/** Mid-hunt on level 7: three differences found, four still hiding. */
+/**
+ * Mid-hunt on level 5 (Crowd Hour): three found, three still hiding.
+ * The finds are the two subtle edits (sign stroke, goods shade) plus the
+ * lantern colour change, clicked last so its found-message is the one on
+ * screen. That leaves the three tier-0 edits — two lanterns gone dark and
+ * a swapped awning — unfound, so the remaining differences stay readable
+ * at cover-thumbnail size instead of hiding in shade tweaks.
+ */
 function stagePlay(game) {
-  game.startLevel(LEVELS[6]);
-  clickDiffs(game, 3);
+  game.startLevel(LEVELS[4]);
   game.advanceTime(27);
+  clickKinds(game, ['signStroke', 'goodsShade', 'lanternColor']);
   game.freezeAt(2.4);
+  // freezeAt zeroes the message timer; restore it so the real found-message
+  // from the last click ("A lantern changed colour. 3 to go!") stays in the
+  // frozen frame. The clock is frozen, so the timer never ticks down.
+  game.messageT = 2.2;
 }
 
-/** A hint pulse glowing on an unfound difference, one hint left. */
+/**
+ * A hint pulse glowing on an unfound difference, one hint left. Same level
+ * 5 setup as the cover: the two subtle edits are found first, so the hint
+ * glow lands on one of the big unfound edits (the swapped awning).
+ */
 function stageHint(game) {
-  game.startLevel(LEVELS[6]);
-  clickDiffs(game, 2);
+  game.startLevel(LEVELS[4]);
   game.advanceTime(19);
+  clickKinds(game, ['signStroke', 'goodsShade']);
   game.useHint();
   if (game.hint) game.hint.t = 0.45; // mid-pulse, rings at full glow
   game.freezeAt(2.4);
@@ -55,6 +70,19 @@ function stageClear(game) {
   clickDiffs(game, game.diffs.length); // the last find clears the level
   if (game.screen === 'play') game.finishLevel();
   game.freezeAt(2.4);
+}
+
+/**
+ * Click the first still-unfound difference of each named kind, in order,
+ * through the real judge path. Kinds are named (not counted) so a scene can
+ * deliberately find the subtle edits first and leave the big, cover-readable
+ * ones unfound — what remains visible in the frame is the point.
+ */
+function clickKinds(game, kinds) {
+  for (const kind of kinds) {
+    const diff = game.diffs.find((d) => d.kind === kind && !game.foundIds.has(d.id));
+    if (diff) game.clickAtPanel(1, diff.x, diff.y);
+  }
 }
 
 /**
